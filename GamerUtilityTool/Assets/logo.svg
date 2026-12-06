@@ -1,0 +1,14 @@
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Minimal "G" gauge mark — transparent background -->
+  <g fill="none" stroke="url(#g)" stroke-width="22" stroke-linecap="round">
+    <path d="M 198.6 165.5 A 80 80 0 1 1 198.6 90.5"/>
+    <path d="M 128 128 H 198"/>
+  </g>
+</svg>

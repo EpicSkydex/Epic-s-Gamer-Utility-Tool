@@ -1,0 +1,63 @@
+<Window x:Class="GamerUtilityTool.Views.RamCleanerOverlay"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize"
+        ShowActivated="False" Focusable="False" IsHitTestVisible="False"
+        Width="260" Height="260" FontFamily="Segoe UI">
+
+    <!-- Root carries the fade (Opacity) and a TransformGroup with TWO independent
+         translate transforms so spawn and hover never overwrite each other. -->
+    <Grid x:Name="Root" Opacity="0">
+        <Grid.RenderTransform>
+            <TransformGroup>
+                <TranslateTransform x:Name="SpawnTransform" Y="50"/>
+                <TranslateTransform x:Name="HoverTransform" Y="0"/>
+            </TransformGroup>
+        </Grid.RenderTransform>
+
+        <!-- Accent glow: a STATIC radial gradient behind the circle. It replaces the old
+             DropShadowEffect — an effect over an element whose content changes every frame
+             (ring + counter) is re-rendered every frame, and that is what made the popup
+             stutter while a game was loading. The brush is built from the accent in
+             code-behind. -->
+        <Ellipse x:Name="GlowDisc" Width="256" Height="256"
+                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+        <!-- Frosted circle. Window 260 / Border 200 / Ellipse 170 leaves 30px margin
+             so neither the 8px stroke nor the glow is ever clipped. Background alpha
+             + glow colour are set from the user's settings in code-behind. -->
+        <Border x:Name="FrostBorder" Width="200" Height="200" CornerRadius="100"
+                Background="{DynamicResource AppBackgroundBrush}"
+                BorderBrush="#33FFFFFF" BorderThickness="1"
+                HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Grid>
+                <!-- Track ring -->
+                <Ellipse Width="170" Height="170" Stroke="#FF3F3F46" StrokeThickness="8"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                <!-- Progress ring (themed accent), rotated -90 so it fills clockwise
+                     from 12 o'clock. StrokeDashArray is computed in code-behind. -->
+                <Ellipse x:Name="ProgressRing" Width="170" Height="170"
+                         Stroke="{DynamicResource AppAccentBrush}" StrokeThickness="8"
+                         StrokeDashCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center"
+                         RenderTransformOrigin="0.5,0.5">
+                    <Ellipse.RenderTransform>
+                        <RotateTransform Angle="-90"/>
+                    </Ellipse.RenderTransform>
+                </Ellipse>
+
+                <!-- Centre live counter, accent-coloured to match the ring -->
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <!-- Fixed width: the text changes every frame; a stable size keeps that
+                         re-layout local to this TextBlock instead of the whole popup. -->
+                    <TextBlock x:Name="ValueText" Text="0 MB" FontSize="32" FontWeight="Bold" Width="150"
+                               TextAlignment="Center"
+                               Foreground="{DynamicResource AppAccentBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="RAM Freed" FontSize="12" Margin="0,2,0,0"
+                               Foreground="#FFA1A1AA" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

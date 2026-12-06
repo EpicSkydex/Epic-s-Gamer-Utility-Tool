@@ -1,0 +1,57 @@
+<UserControl x:Class="GamerUtilityTool.Views.Pages.ServerModePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="4,8,8,8">
+        <StackPanel>
+            <TextBlock Text="Server Mode" FontSize="22" FontWeight="Bold"/>
+            <TextBlock Text="A lean profile for hosting game servers (Palworld, Minecraft, srcds) on a Windows VPS/KVM."
+                       FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,12" TextWrapping="Wrap"/>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="What it does" Style="{StaticResource CardTitle}"/>
+                    <StackPanel Margin="0,8,0,0">
+                        <TextBlock Text="• Restarts into a minimal dashboard — the gaming UI/OSD is never loaded, saving RAM."
+                                   FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                        <TextBlock Text="• Auto RAM flush on an interval, server .exe priority lock, optional service debloat."
+                                   FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                        <TextBlock Text="• A transparent always-on-top widget shows per-core CPU, RAM and network for RDP."
+                                   FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,10,0,0"
+                    BorderBrush="#FF22C55E" BorderThickness="1">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE72E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"
+                                   Foreground="#FF22C55E" VerticalAlignment="Center"/>
+                        <TextBlock Text="Fully reversible" FontWeight="SemiBold" FontSize="13" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock Text="Every service start-type and registry value Server Mode changes is backed up to disk first. Exiting Server Mode restores all of them exactly as they were — safe to test on your main rig."
+                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Button x:Name="EnableButton" Click="Enable_Click" Height="52" Margin="0,16,0,0" Cursor="Hand"
+                    Content="ENABLE SERVER MODE">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="b" CornerRadius="12" Background="#FF16A34A">
+                            <TextBlock Text="{TemplateBinding Content}" Foreground="White" FontWeight="Bold" FontSize="15"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#FF22C55E"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Background" Value="#FF15803D"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+            <TextBlock Text="The app will restart into the server profile." FontSize="11"
+                       Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

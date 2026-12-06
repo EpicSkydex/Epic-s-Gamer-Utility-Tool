@@ -1,0 +1,272 @@
+<UserControl x:Class="GamerUtilityTool.Views.Pages.GameModePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI">
+    <UserControl.Resources>
+        <Style x:Key="Row" TargetType="Grid">
+            <Setter Property="Margin" Value="0,8,0,0"/>
+        </Style>
+        <Style x:Key="FeatureCard" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="4,8,8,8">
+        <StackPanel>
+            <TextBlock Text="Game Mode" FontSize="22" FontWeight="Bold"/>
+            <TextBlock Text="Automatic optimization that kicks in the moment a game starts and reverts when it closes."
+                       FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,12" TextWrapping="Wrap"/>
+
+            <!-- Master + status -->
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Border CornerRadius="9" Padding="9,3" Background="{StaticResource SurfaceLightBrush}">
+                                <TextBlock Text="{Binding M.StatusText}" FontWeight="SemiBold" FontSize="12"/>
+                            </Border>
+                            <TextBlock Text="{Binding M.LastCleanText}" Margin="10,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                        </StackPanel>
+                        <TextBlock Text="Master switch — disables all automation when off" Style="{StaticResource CardSubtitle}" Margin="0,8,0,0"/>
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding M.MasterEnabled}" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <!-- Detection + watched games -->
+            <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                <StackPanel>
+                    <TextBlock Text="Game Detection" Style="{StaticResource CardTitle}"/>
+                    <TextBlock Text="Triggers optimization on fullscreen apps or watched .exe files." Style="{StaticResource CardSubtitle}"/>
+
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Enable game detection" VerticalAlignment="Center"/>
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding M.GameDetectionEnabled}"/>
+                    </Grid>
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Detect any borderless / exclusive fullscreen app" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding M.DetectFullscreen}"/>
+                    </Grid>
+
+                    <TextBlock Text="Watched executables" Margin="0,12,0,4" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Style="{StaticResource DarkTextBox}" Text="{Binding M.NewGame, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Button Grid.Column="1" Content="Add" Style="{StaticResource AccentButton}" Margin="8,0,0,0" Command="{Binding M.AddGameCommand}"/>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding M.GameExecutables}" Margin="0,8,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding}" VerticalAlignment="Center" FontSize="12"/>
+                                    <Button Grid.Column="1" Content="Remove" Style="{StaticResource GhostButton}"
+                                            Command="{Binding DataContext.M.RemoveGameCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Applied while a game runs — each its own box (auto-applied, auto-reverted) -->
+            <TextBlock Text="APPLIED WHILE A GAME RUNS" FontSize="10" FontWeight="Bold" Margin="2,14,0,2"
+                       Foreground="{StaticResource TextSecondaryBrush}"/>
+            <TextBlock Text="Each switches on when a game starts and reverts automatically when it closes."
+                       FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="2,0,0,8" TextWrapping="Wrap"/>
+
+            <Border Style="{StaticResource FeatureCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                        <TextBlock Text="Set game process priority to High" FontWeight="SemiBold" FontSize="13"/>
+                        <TextBlock Text="Boosts the game's CPU scheduling priority above background apps for smoother frame delivery. Only while the game is in front: tab out and it drops back instantly, so other apps never hang."
+                                   FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding M.AutoHighPriorityEnabled}" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource FeatureCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                        <TextBlock Text="Disable Windows network throttling" FontWeight="SemiBold" FontSize="13"/>
+                        <TextBlock Text="Removes the 10 ms multimedia network throttle for lower in-game latency."
+                                   FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding M.NetworkOptimizationEnabled}" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource FeatureCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                        <TextBlock Text="Max timer resolution 0.5 ms" FontWeight="SemiBold" FontSize="13"/>
+                        <TextBlock Text="Forces the highest system timer resolution to reduce input lag and improve frame pacing."
+                                   FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding M.TimerResolutionEnabled}" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource FeatureCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                        <TextBlock Text="Suppress Game DVR / Xbox Game Bar capture" FontWeight="SemiBold" FontSize="13"/>
+                        <TextBlock Text="Stops background recording overlays that steal GPU time and add input latency."
+                                   FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding M.GameDvrSuppressEnabled}" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource FeatureCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                        <TextBlock Text="Disable accessibility keys in-game" FontWeight="SemiBold" FontSize="13"/>
+                        <TextBlock Text="Blocks Sticky / Toggle / Filter key popups that can interrupt gameplay."
+                                   FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding M.DisableAccessibilityKeys}" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource FeatureCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                        <TextBlock Text="Pause background updates in-game" FontWeight="SemiBold" FontSize="13"/>
+                        <TextBlock Text="Pauses Windows Update + BITS so downloads don't hog bandwidth mid-match."
+                                   FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding M.PauseBackgroundServices}" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource FeatureCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                        <TextBlock Text="Force TCP No-Delay (lowest ping)" FontWeight="SemiBold" FontSize="13"/>
+                        <TextBlock Text="Disables Nagle's algorithm on your NICs so TCP packets send immediately."
+                                   FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding M.ForceTcpNoDelay}" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource FeatureCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                        <TextBlock Text="Clutch Mode — block the Windows key" FontWeight="SemiBold" FontSize="13"/>
+                        <TextBlock Text="Blocks the Windows key so you never get tabbed out in the middle of a fight."
+                                   FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding M.ClutchModeEnabled}" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <!-- Process pauser -->
+            <Border Style="{StaticResource Card}" Margin="0,10,0,12">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Smart Process Pauser" Style="{StaticResource CardTitle}"/>
+                            <TextBlock Text="Only saves resources while you're actively IN the game (its window focused): comms &amp; streaming (Discord, Teams, OBS…) drop to Efficiency mode + RAM trim so they stay connected, while browsers, launchers and the rest are fully frozen. Tab out to a browser, YouTube, Steam or the tray and everything instantly returns to full speed; tab back in and it re-engages. Core Windows apps and your whitelist are never touched — and everything is restored when you stop playing."
+                                       Style="{StaticResource CardSubtitle}"/>
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding M.ProcessPauserEnabled}" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <!-- Smart-pauser behaviour options -->
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,12,0">
+                            <TextBlock Text="Auto Efficiency mode for comms apps" FontWeight="SemiBold" FontSize="12"/>
+                            <TextBlock Text="Drops every running Discord / Teams / OBS / Spotify to Efficiency mode + trims its RAM while gaming — no need to tick them."
+                                       FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding M.AutoEcoCommsWhileGaming}" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,12,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Free RAM of frozen apps" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center"/>
+                                <Border CornerRadius="5" Padding="6,1" Margin="8,0,0,0" Background="#2222C55E" VerticalAlignment="Center">
+                                    <TextBlock Text="Low-end friendly" FontSize="9" FontWeight="Bold" Foreground="#FF22C55E"/>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="Trims the working set of frozen apps so their RAM goes to the game. Stutter-free in-game (they're suspended); the only cost is a brief page-in when you tab back to that app. Recommended on low-end / RAM-tight PCs."
+                                       FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding M.TrimFrozenAppsRam}" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,12,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Background core isolation" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center"/>
+                                <Border CornerRadius="5" Padding="6,1" Margin="8,0,0,0" Background="#220A84FF" VerticalAlignment="Center">
+                                    <TextBlock Text="Intel hybrid" FontSize="9" FontWeight="Bold" Foreground="#FF3B82F6"/>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="Pins the paused / Efficiency-mode apps to the last CPU cores (the E-cores on Intel 12th-gen+) so they can't steal the game's cores or L3 cache. Built for Intel hybrid — on AMD the last cores may sit on another CCX, so leave it off there."
+                                       FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding M.BackgroundCoreIsolationEnabled}" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,12,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Game core isolation" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center"/>
+                                <Border CornerRadius="5" Padding="6,1" Margin="8,0,0,0" Background="#220A84FF" VerticalAlignment="Center">
+                                    <TextBlock Text="Intel hybrid" FontSize="9" FontWeight="Bold" Foreground="#FF3B82F6"/>
+                                </Border>
+                                <Border CornerRadius="5" Padding="6,1" Margin="6,0,0,0" Background="#22F59E0B" VerticalAlignment="Center">
+                                    <TextBlock Text="Experimental" FontSize="9" FontWeight="Bold" Foreground="#FFF59E0B"/>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="Also pins the GAME to the main cores. Aimed at Intel hybrid, but may REDUCE FPS or add input lag in heavily-threaded games (e.g. Minecraft/Java) and is anti-cheat-sensitive — leave off unless you A/B test it."
+                                       FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding M.GameCoreIsolationEnabled}" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Running apps — tick to pause while gaming" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" Content="Refresh" Style="{StaticResource GhostButton}" Command="{Binding M.RefreshProcessesCommand}"/>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding M.PausableProcesses}" Margin="0,6,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontSize="12"/>
+                                    <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsSelected}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

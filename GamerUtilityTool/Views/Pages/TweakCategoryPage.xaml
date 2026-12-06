@@ -1,0 +1,76 @@
+<UserControl x:Class="GamerUtilityTool.Views.Pages.TweakCategoryPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI">
+    <Grid Margin="4,8,8,8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="Bold"/>
+                <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                           TextWrapping="Wrap" Margin="0,2,0,0"/>
+            </StackPanel>
+            <Button Content="Refresh state" Style="{StaticResource GhostButton}" Command="{Binding RefreshCommand}"
+                    HorizontalAlignment="Right" VerticalAlignment="Top"/>
+        </Grid>
+
+        <!-- Restart-pending banner (sticky until the PC is rebooted) -->
+        <Border Grid.Row="1" CornerRadius="8" Padding="12,9" Margin="0,0,0,10"
+                Background="#22F59E0B" BorderBrush="#66F59E0B" BorderThickness="1"
+                Visibility="{Binding RebootPending, Converter={StaticResource BoolToVis}}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE7E8;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14"
+                           Foreground="#FFF59E0B" VerticalAlignment="Center"/>
+                <TextBlock Text="Restart pending — some of your changes only take effect after the next PC restart."
+                           FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Tweak list -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Tweaks}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="{StaticResource SurfaceBrush}" CornerRadius="10" Padding="14,12" Margin="0,0,0,8"
+                                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
+                                        <Border CornerRadius="5" Padding="6,1" Margin="8,0,0,0" Background="#22FFFFFF" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding RiskText}" FontSize="10" FontWeight="SemiBold" Foreground="{Binding RiskBrush}"/>
+                                        </Border>
+                                        <Border CornerRadius="5" Padding="6,1" Margin="6,0,0,0" Background="#22FFFFFF" VerticalAlignment="Center"
+                                                Visibility="{Binding RequiresAdmin, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="Admin" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        </Border>
+                                        <Border CornerRadius="5" Padding="6,1" Margin="6,0,0,0" Background="#22F59E0B" VerticalAlignment="Center"
+                                                Visibility="{Binding RequiresReboot, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="Reboot" FontSize="10" Foreground="#FFF59E0B"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap" Margin="0,5,0,0"/>
+                                </StackPanel>
+
+                                <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsOn}"
+                                          VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

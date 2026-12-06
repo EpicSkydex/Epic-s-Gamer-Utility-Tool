@@ -1,0 +1,193 @@
+<Window x:Class="GamerUtilityTool.Views.ServerDashboardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="Server Mode"
+        Width="580" Height="720" MinWidth="480" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="CanResize" ShowInTaskbar="True" FontFamily="Segoe UI">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome ResizeBorderThickness="8" CaptionHeight="0" CornerRadius="0" GlassFrameThickness="0"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <Style x:Key="Row" TargetType="Grid"><Setter Property="Margin" Value="0,8,0,0"/></Style>
+    </Window.Resources>
+
+    <Border Background="{StaticResource BackgroundBrush}" CornerRadius="14"
+            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+        <Grid Margin="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Title bar -->
+            <Grid x:Name="TitleBar" Grid.Row="0" Height="44" Background="Transparent"
+                  MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0,0,0">
+                    <Ellipse Width="12" Height="12" Fill="#FF22C55E"/>
+                    <TextBlock Text="DEDICATED SERVER MODE" Margin="10,0,0,0" VerticalAlignment="Center"
+                               FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0">
+                    <Button Width="34" Height="30" Style="{StaticResource IconButton}" Click="Minimize_Click" Content="&#x2014;" FontSize="13"/>
+                    <Button Width="34" Height="30" Style="{StaticResource IconButton}" Click="Close_Click" Content="&#x2715;" FontSize="13"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Body -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="16,4,16,8">
+                <StackPanel>
+                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="2,0,0,12"
+                               Text="Optimize this Windows instance for running Dedicated Game Servers (e.g., Palworld, Minecraft on a VPS/KVM). This mode aggressively disables desktop bloat, maximizes background process priority, and frees up RAM for server applications."/>
+
+                    <!-- RAM flush (adjustable interval) -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Aggressive RAM flush" Style="{StaticResource CardTitle}"/>
+                            <TextBlock Text="Sweeps working sets + standby cache automatically on the chosen interval." Style="{StaticResource CardSubtitle}"/>
+                            <Grid Style="{StaticResource Row}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="140"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="Auto-flush interval" VerticalAlignment="Center"/>
+                                <ComboBox Grid.Column="1" Style="{StaticResource DarkComboBox}"
+                                          ItemsSource="{Binding FlushOptions}" SelectedIndex="{Binding SelectedFlushIndex, Mode=TwoWay}"/>
+                            </Grid>
+                            <Button Content="Clean RAM now" Style="{StaticResource AccentButton}" HorizontalAlignment="Left"
+                                    Margin="0,10,0,0" Command="{Binding CleanRamCommand}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- High-performance power -->
+                    <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="High-performance power plan" Style="{StaticResource CardTitle}"/>
+                                <TextBlock Text="Switches Windows to High Performance and keeps all CPU cores unparked. Original plan restored on exit."
+                                           Style="{StaticResource CardSubtitle}"/>
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding HighPerfPower}" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Network throttle -->
+                    <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Disable network throttling" Style="{StaticResource CardTitle}"/>
+                                <TextBlock Text="Removes Windows' 10 ms multimedia network throttle for steadier server throughput."
+                                           Style="{StaticResource CardSubtitle}"/>
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding NetworkThrottleOff}" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- TCP No-Delay -->
+                    <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="TCP No-Delay (low latency)" Style="{StaticResource CardTitle}"/>
+                                <TextBlock Text="Disables Nagle's algorithm / delayed ACK on every NIC so packets send immediately. Reverted on exit."
+                                           Style="{StaticResource CardSubtitle}"/>
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding TcpNoDelay}" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Debloat -->
+                    <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="One-click debloat" Style="{StaticResource CardTitle}"/>
+                                <TextBlock Text="Disables Audio, Print Spooler, Windows Search and Xbox services. Backed up and restored on exit."
+                                           Style="{StaticResource CardSubtitle}"/>
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding DebloatEnabled}" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Process priority lock -->
+                    <Border Style="{StaticResource Card}" Margin="0,10,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Process priority lock" Style="{StaticResource CardTitle}"/>
+                            <TextBlock Text="Tick a running app (or add an executable manually) — each is held at High priority while it runs."
+                                       Style="{StaticResource CardSubtitle}"/>
+
+                            <!-- Running apps: one-click whitelist, no typing needed -->
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="Running apps — tick to lock at High priority" FontSize="11"
+                                           Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                <Button Grid.Column="1" Content="Refresh" Style="{StaticResource GhostButton}"
+                                        Command="{Binding RefreshRunningCommand}"/>
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding RunningProcesses}" Margin="0,6,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,3">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontSize="12"/>
+                                            <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsSelected}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- Manual fallback for headless servers that never show a window -->
+                            <TextBlock Text="Locked executables — add headless servers (no window) by name" FontSize="11"
+                                       Foreground="{StaticResource TextSecondaryBrush}" Margin="0,14,0,0"/>
+                            <Grid Margin="0,6,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0" Style="{StaticResource DarkTextBox}"
+                                         Text="{Binding NewProcess, UpdateSourceTrigger=PropertyChanged}">
+                                    <TextBox.InputBindings>
+                                        <KeyBinding Key="Enter" Command="{Binding AddProcessCommand}"/>
+                                    </TextBox.InputBindings>
+                                </TextBox>
+                                <Button Grid.Column="1" Content="Add" Style="{StaticResource AccentButton}" Margin="8,0,0,0"
+                                        Command="{Binding AddProcessCommand}"/>
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding Processes}" Margin="0,8,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,3">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding}" VerticalAlignment="Center" FontSize="12"/>
+                                            <Button Grid.Column="1" Content="Remove" Style="{StaticResource GhostButton}"
+                                                    Command="{Binding DataContext.RemoveProcessCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Exit Server Mode -->
+            <Button Grid.Row="2" Height="56" Margin="16,8,16,16" Cursor="Hand"
+                    Command="{Binding ExitServerModeCommand}" Content="EXIT SERVER MODE">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="b" CornerRadius="12" Background="#FFDC2626">
+                            <TextBlock Text="{TemplateBinding Content}" Foreground="White" FontWeight="Bold" FontSize="16"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#FFEF4444"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Background" Value="#FFB91C1C"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </Grid>
+    </Border>
+</Window>

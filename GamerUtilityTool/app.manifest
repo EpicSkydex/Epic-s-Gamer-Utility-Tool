@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+
+  <assemblyIdentity version="1.0.0.0" name="GamerUtilityTool.app" />
+
+  <!-- ================================================================
+       ELEVATION
+       Every core feature needs administrator rights:
+         * EmptyWorkingSet / standby-list purge on OTHER processes
+         * Switching the active power plan + core-parking values
+         * NtSuspendProcess on processes owned by other sessions
+         * LibreHardwareMonitor's ring-0 sensor driver
+       So we request 'requireAdministrator'. When launched at logon by the
+       Task Scheduler task (configured "Run with highest privileges"), Windows
+       grants this silently with NO UAC prompt. A manual double-click WILL
+       show one UAC prompt — that is expected and correct.
+       ================================================================ -->
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+    <security>
+      <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
+        <requestedExecutionLevel level="requireAdministrator" uiAccess="false" />
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+
+  <!-- Declare Windows 10/11 compatibility so GetVersion / DPI APIs behave. -->
+  <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
+    <application>
+      <!-- Windows 10 and 11 -->
+      <supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}" />
+    </application>
+  </compatibility>
+
+  <!-- Per-monitor-v2 DPI awareness so the OSD overlay stays crisp on mixed-DPI rigs. -->
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2</dpiAwareness>
+      <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true</dpiAware>
+    </windowsSettings>
+  </application>
+
+</assembly>

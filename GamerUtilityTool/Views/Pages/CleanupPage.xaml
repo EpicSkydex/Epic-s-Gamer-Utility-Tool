@@ -1,0 +1,61 @@
+<UserControl x:Class="GamerUtilityTool.Views.Pages.CleanupPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI">
+    <UserControl.Resources>
+        <Style x:Key="Row" TargetType="Grid"><Setter Property="Margin" Value="0,8,0,0"/></Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="4,8,8,8">
+        <StackPanel>
+            <TextBlock Text="Cleanup" FontSize="22" FontWeight="Bold"/>
+            <TextBlock Text="RAM cleaner and standby sweeper. Trims working sets and purges the cached standby list."
+                       FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,12" TextWrapping="Wrap"/>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="RAM Cleaner &amp; Standby Sweeper" Style="{StaticResource CardTitle}"/>
+                            <TextBlock Text="Trims working sets and purges standby on game start." Style="{StaticResource CardSubtitle}"/>
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding M.MemoryCleanerEnabled}" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Grid Style="{StaticResource Row}"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Purge Windows standby (cached) list — needs admin" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding M.PurgeStandbyList}"/></Grid>
+                    <Grid Style="{StaticResource Row}"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Show animated &quot;freed&quot; popup" VerticalAlignment="Center"/>
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding M.ShowCleanPopup}"/></Grid>
+                    <Grid Style="{StaticResource Row}"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,12,0">
+                            <TextBlock Text="Keep open apps responsive on game start" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            <TextBlock Text="Apps with a window (browser, Discord …) are not trimmed, so a quick Alt-Tab out of the game never hangs. Off = bigger freed number."
+                                       FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding M.KeepOpenAppsResponsive}"/></Grid>
+                    <Button Content="Clean RAM now" Style="{StaticResource AccentButton}" HorizontalAlignment="Left"
+                            Margin="0,12,0,0" Command="{Binding M.CleanNowCommand}"/>
+                    <TextBlock Text="{Binding M.LastCleanText}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="2,8,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,10,0,12">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Periodic standby sweep" Style="{StaticResource CardTitle}"/>
+                            <TextBlock Text="Runs a light sweep on an interval while gaming." Style="{StaticResource CardSubtitle}"/>
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding M.PeriodicSweepEnabled}" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Grid Style="{StaticResource Row}"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Interval" VerticalAlignment="Center" Width="70"/>
+                        <Slider Grid.Column="1" Style="{StaticResource DarkSlider}" Minimum="1" Maximum="30" Value="{Binding M.PeriodicSweepMinutes}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="{Binding M.PeriodicSweepMinutes, StringFormat={}{0:0} min}" VerticalAlignment="Center" Width="56" TextAlignment="Right"/></Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
